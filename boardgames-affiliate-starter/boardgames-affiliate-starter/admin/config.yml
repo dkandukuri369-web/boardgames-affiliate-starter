@@ -1,0 +1,39 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+
+publish_mode: editorial_workflow
+
+collections:
+  - name: settings
+    label: Site Settings
+    files:
+      - file: "data/site.json"
+        name: site
+        label: Site
+        fields:
+          - { label: Brand, name: brand, widget: string }
+          - { label: Tagline, name: tagline, widget: string, required: false }
+          - { label: Disclosure Text, name: disclosure, widget: text }
+
+  - name: catalog
+    label: Catalog
+    files:
+      - file: "data/products.json"
+        name: products
+        label: Products
+        fields:
+          - label: Products
+            name: products
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Affiliate URL, name: affiliate_url, widget: string, pattern: ['^https?://', 'Must be a valid URL'] }
+              - { label: Image, name: image, widget: image }
+              - { label: Price, name: price, widget: string, required: false }
+              - { label: Tags, name: tags, widget: list, required: false }
+              - { label: Added At (auto), name: addedAt, widget: datetime, required: false }

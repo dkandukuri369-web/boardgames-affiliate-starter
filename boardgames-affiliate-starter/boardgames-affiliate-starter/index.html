@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Board Game Picks</title>
+  <meta name="description" content="Board games we play — buy via our affiliate links to support the channel." />
+  <meta property="og:title" content="Board Game Picks" />
+  <meta property="og:description" content="Board games we play — buy via our affiliate links to support the channel." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/images/og.jpg" />
+  <link rel="preload" href="/data/products.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1 id="brand">Board Game Picks</h1>
+      <p id="tagline">Board games we play on Instagram — click to buy with our affiliate link.</p>
+    </div>
+  </header>
+
+  <section class="disclosure" id="disclosure">As an Amazon Associate we earn from qualifying purchases.</section>
+
+  <main>
+    <div class="container">
+      <div id="grid" class="grid" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© <span id="year"></span> <span id="brandFooter">Board Game Picks</span>. We may earn a commission from purchases made through links on this site.</p>
+    </div>
+  </footer>
+
+  <script>
+    const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+
+    async function loadJSON(url){
+      const res = await fetch(url, { cache: 'no-store' });
+      if(!res.ok) throw new Error('Failed to load '+url);
+      return res.json();
+    }
+
+    function sanitizeUrl(url) {
+      try { return new URL(url).toString(); } catch(e){ return '#'; }
+    }
+
+    function productCard(p){
+      const div = document.createElement('article');
+      div.className = 'card';
+      div.innerHTML = `
+        <a href="${sanitizeUrl(p.affiliate_url)}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="card-link" aria-label="Buy ${p.title}">
+          <div class="thumb">
+            <img loading="lazy" decoding="async" src="${p.image}" alt="${p.title}">
+          </div>
+          <div class="meta">
+            <h2 class="title">${p.title}</h2>
+            ${p.price ? `<div class="price">${p.price}</div>` : ''}
+            ${Array.isArray(p.tags) && p.tags.length ? `<div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div>` : ''}
+            <button class="buy">Buy</button>
+          </div>
+        </a>`;
+      return div;
+    }
+
+    function injectSiteSettings(site){
+      if(site?.brand){
+        document.title = site.brand;
+        document.getElementById('brand').textContent = site.brand;
+        document.getElementById('brandFooter').textContent = site.brand;
+      }
+      if(site?.disclosure){
+        document.getElementById('disclosure').textContent = site.disclosure;
+      }
+      if(site?.tagline){
+        document.getElementById('tagline').textContent = site.tagline;
+      }
+    }
+
+    async function init(){
+      document.getElementById('year').textContent = new Date().getFullYear();
+      const [site, data] = await Promise.all([
+        loadJSON('/data/site.json').catch(()=>({})),
+        loadJSON('/data/products.json')
+      ]);
+
+      injectSiteSettings(site);
+
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+
+      if(!Array.isArray(data.products) || data.products.length === 0){
+        grid.innerHTML = '<p>No products yet. Log in to /admin to add your first game.</p>';
+        return;
+      }
+
+      const items = data.products.slice().sort((a,b)=> (b.addedAt||'').localeCompare(a.addedAt||''));
+      items.forEach(p=> grid.appendChild(productCard(p)));
+
+      const ld = {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        'itemListElement': items.map((p, i)=> ({
+          '@type': 'ListItem',
+          'position': i+1,
+          'url': p.affiliate_url,
+          'name': p.title
+        }))
+      };
+      const s = document.createElement('script');
+      s.type = 'application/ld+json';
+      s.textContent = JSON.stringify(ld);
+      document.head.appendChild(s);
+    }
+
+    init().catch(err=>{
+      document.getElementById('grid').innerHTML = `<p>Could not load products.</p>`;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>

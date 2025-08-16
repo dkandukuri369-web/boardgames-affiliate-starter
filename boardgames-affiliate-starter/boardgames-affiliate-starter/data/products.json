@@ -1,0 +1,28 @@
+{
+  "products": [
+    {
+      "title": "Catan (Base Game)",
+      "image": "/images/uploads/catan.jpg",
+      "affiliate_url": "https://www.amazon.in/dp/XXXXXXXX?tag=YOURTAG-21",
+      "price": "₹3,499",
+      "tags": [
+        "Strategy",
+        "3–4 players",
+        "60–90 min"
+      ],
+      "addedAt": "2025-08-16T10:00:00+05:30"
+    },
+    {
+      "title": "Sushi Go!",
+      "image": "/images/uploads/sushigo.jpg",
+      "affiliate_url": "https://www.flipkart.com/ITEM?affid=YOURID",
+      "price": "₹799",
+      "tags": [
+        "Card game",
+        "2–5 players",
+        "15 min"
+      ],
+      "addedAt": "2025-08-16T10:05:00+05:30"
+    }
+  ]
+}
